@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SBuk</title>
+<style>
+  :root{--bg1:#0e1024;--bg2:#0b0e1f;--card:#0f1430;--muted:#b6bde6;--text:#e7eaf8;--accent:#7c5cff;--accent2:#2ee6a6}
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:linear-gradient(135deg,#0e1024 0%,#08102a 100%);color:var(--text)}
+  .container{max-width:1100px;margin:24px auto;padding:16px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,0.4)}
+  header.card{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .title{font-weight:700;font-size:20px}
+  .muted{color:#9fa6d6;font-size:13px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .badge{background:#0b1536;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.03)}
+  .pill{background:#0d1536;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.03);font-weight:700}
+  .btn{background:var(--accent);color:white;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+  .btn.secondary{background:#23284e}
+  .btn.success{background:var(--accent2);color:#081217}
+  input,select{background:#0b1230;border:1px solid #243056;color:var(--text);border-radius:10px;padding:10px;width:100%}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+  .grid{display:grid;gap:16px}
+  .grid-2{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:900px){.grid-3,.grid-2{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,0.03);color:var(--muted)}
+  th{font-weight:700;color:var(--muted)}
+  td{color:var(--text)}
+  .right{text-align:right}
+  .spacer{height:8px}
+  .hidden{display:none}
+  .odd{display:inline-block;padding:8px 10px;border-radius:10px;background:#0b1536;border:1px solid rgba(255,255,255,0.03);cursor:pointer;margin-right:8px;margin-bottom:8px}
+  .odd.active{outline:2px solid var(--accent)}
+  .event-card{background:linear-gradient(180deg,#08102a,#071021);padding:10px;border-radius:10px;margin-bottom:8px;border:1px solid rgba(255,255,255,0.03)}
+  .footer{opacity:.7;text-align:center;margin-top:18px;font-size:12px}
+  code{background:#07102a;padding:4px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="card">
+    <div>
+      <div class="title">Bukmacher – <span class="muted">wirtualna kasa</span></div>
+      <div class="muted" style="font-size:12px">Demo edukacyjne — brak prawdziwych pieniędzy. Start: <b>1000 $</b>.</div>
+    </div>
+    <div id="auth-area" class="row">
+      <div id="header-user" class="badge">—</div>
+      <button id="logout" class="btn secondary hidden">Wyloguj</button>
+    </div>
+  </header>
+
+  <div id="authed" class="hidden">
+    <div class="grid grid-3" style="margin-top:14px">
+      <section class="card">
+        <h2 style="margin:0 0 8px 0">Twoje konto</h2>
+        <div class="spacer"></div>
+        <div class="row">
+          <div class="badge">E-mail: <span id="user-email">—</span></div>
+          <div class="badge">UID: <span id="user-uid">—</span></div>
+        </div>
+        <div class="spacer"></div>
+        <div class="row">
+          <div class="pill">Saldo: <b id="balance">—</b> $</div>
+          <div class="pill">W zakładach: <b id="exposure">—</b> $</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0 0 8px 0">Nowy zakład</h2>
+        <div class="spacer"></div>
+        <label for="bet-event">Wydarzenie</label>
+        <select id="bet-event"></select>
+        <div class="spacer"></div>
+        <label>Wybór</label>
+        <div id="bet-selections"></div>
+        <div class="spacer"></div>
+        <label for="bet-stake">Stawka ($)</label>
+        <input id="bet-stake" type="number" min="1" step="1" placeholder="np. 50">
+        <div class="spacer"></div>
+        <button id="place-bet" class="btn">Postaw</button>
+        <div class="spacer"></div>
+        <div id="place-msg" class="muted"></div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0 0 8px 0">Ranking</h2>
+        <div class="spacer"></div>
+        <table>
+          <thead><tr><th>Użytkownik</th><th class="right">Saldo ($)</th></tr></thead>
+          <tbody id="leaderboard"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <section class="card">
+        <h2 style="margin:0 0 8px 0">Twoje zakłady</h2>
+        <div class="spacer"></div>
+        <table>
+          <thead><tr><th>Wydarzenie</th><th>Typ</th><th>Kurs</th><th>Stawka</th><th>Status</th><th class="right">Zwrot</th></tr></thead>
+          <tbody id="my-bets"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2 style="margin:0">Wydarzenia</h2>
+          <div class="muted" style="font-size:12px">Lista wydarzeń</div>
+        </div>
+        <div class="spacer"></div>
+        <div id="events-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <section id="auth" class="card" style="margin-top:16px">
+    <h2 style="margin:0 0 8px 0">Logowanie / Rejestracja</h2>
+    <label>E-mail</label><input id="email" type="email" placeholder="ty@przyklad.pl">
+    <label>Hasło</label><input id="password" type="password" placeholder="••••••">
+    <div class="spacer"></div>
+    <div class="row">
+      <button id="login" class="btn">Zaloguj</button>
+      <button id="signup" class="btn secondary">Zarejestruj</button>
+    </div>
+    <div class="spacer"></div>
+    <div id="auth-msg" class="muted"></div>
+  </section>
+
+  <div class="footer muted">© Demo — tylko do zabawy z kumplami. Brak prawdziwych pieniędzy.</div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
